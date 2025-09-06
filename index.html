@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pump Proximity — Proximity Chat for Coins</title>
+  <meta name="description" content="Pump Proximity: real-time proximity voice for on-chain communities. Chat, trade, and vibe with holders near you." />
+  <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>  <circle cx='32' cy='32' r='30' fill='#0e2b1c'/>  <circle cx='32' cy='32' r='20' fill='#48d68a'/>  <circle cx='32' cy='32' r='12' fill='#0e2b1c'/></svg>" />
+  <style>/* Pump Proximity — Styles */
+/* Color system (pump-like green range) */
+:root{
+  --bg:#071d12;
+  --bg-2:#092316;
+  --card:#0e2b1c;
+  --stroke:#1a3f29;
+  --text:#e8fff2;
+  --muted:#a6d8bc;
+  --accent:#48d68a;
+  --accent-2:#36b970;
+  --glow: 0 0 24px rgba(72,214,138,.25);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font:16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif;
+  color:var(--text);
+  background: radial-gradient(1200px 600px at 70% -10%, #0c3522 0%, transparent 60%), var(--bg);
+  overflow-x:hidden;
+}
+
+img{max-width:100%;display:block}
+
+.container{width:min(1200px, 92%);margin-inline:auto}
+
+.site-header{
+  position:sticky; top:0; z-index:50;
+  border-bottom:1px solid var(--stroke);
+  backdrop-filter: blur(12px);
+}
+.site-header.glass{background:rgba(5,20,12,.6)}
+.site-header .container{
+  display:grid; grid-template-columns: auto 1fr auto auto; gap:16px; align-items:center; padding:12px 0;
+}
+.brand{display:inline-flex; align-items:center; gap:10px; color:var(--text); text-decoration:none; font-weight:700}
+.brand img{filter:drop-shadow(0 1px 6px rgba(0,0,0,.2))}
+.nav{display:flex; gap:20px; justify-self:center}
+.nav a{color:var(--muted); text-decoration:none; font-weight:600}
+.nav a:hover{color:var(--text)}
+
+.cta{display:none}
+.btn{
+  border:1px solid var(--stroke); background:transparent; color:var(--text);
+  padding:10px 14px; border-radius:14px; text-decoration:none; display:inline-flex; gap:8px; align-items:center;
+  transition:.25s transform, .25s background, .25s box-shadow;
+}
+.btn:hover{transform:translateY(-1px); box-shadow:var(--glow)}
+.btn.primary{background:linear-gradient(180deg, var(--accent), var(--accent-2)); color:#082413; border:none; font-weight:800}
+.btn.ghost{background:transparent}
+.btn.block{justify-content:center; width:100%}
+
+.nav-toggle{display:none; background:none; border:none; width:40px; height:40px}
+.nav-toggle span{display:block; height:2px; background:var(--text); margin:7px 4px}
+
+.hero{padding:90px 0 40px; position:relative}
+.gradient-1{background: radial-gradient(900px 400px at 15% -20%, rgba(72,214,138,.25), transparent 60%)}
+.hero-grid{display:grid; grid-template-columns: 1.1fr 0.9fr; gap:36px; align-items:center}
+.badge{display:inline-block; padding:6px 10px; border:1px solid var(--stroke); border-radius:999px; color:var(--muted); font-size:.85rem}
+.hero h1{font-size: clamp(2rem, 2.6rem + 1vw, 4rem); line-height:1.1; margin:.6rem 0 1rem}
+.brand-accent{background:linear-gradient(90deg,#b9ffdd, #48d68a); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:0 2px 18px rgba(72,214,138,.25)}
+.lede{color:#d5ffe7; font-size:1.1rem}
+.hero-actions{display:flex; gap:12px; margin:20px 0}
+.meta{padding:0; list-style:none; display:grid; gap:6px; color:var(--muted)}
+
+.card{background:linear-gradient(180deg, #0c2518, #082013); border:1px solid var(--stroke); border-radius:18px}
+.depth{box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 8px 24px rgba(0,0,0,.35)}
+
+.hero-viz{padding:10px; position:relative}
+.viz-legend{position:absolute; inset:auto 12px 12px auto; display:flex; gap:12px; align-items:center; opacity:.9; font-weight:600; color:var(--muted); background:rgba(6,24,14,.6); border:1px solid var(--stroke); padding:6px 10px; border-radius:999px}
+.dot{display:inline-block; width:10px; height:10px; border-radius:50%}
+.dot.near{background:#b9ffdd}
+.dot.mid{background:#6ee7b7}
+.dot.far{background:#34d399}
+
+.scroll-hint{display:grid; place-items:center; margin-top:20px}
+.scroll-hint .mouse{display:block; width:24px; height:34px; border:2px solid var(--muted); border-radius:14px; position:relative}
+.scroll-hint .mouse::after{content:""; width:4px; height:8px; background:var(--muted); border-radius:2px; position:absolute; top:6px; left:50%; transform:translateX(-50%); animation:flick 1.8s infinite}
+.scroll-hint .arrow{display:block; text-align:center; margin-top:6px; color:var(--muted); animation:float 1.8s infinite}
+@keyframes flick{0%{opacity:1} 100%{opacity:0; transform:translate(-50%, 12px)}}
+@keyframes float{0%,100%{transform:translateY(0)} 50%{transform:translateY(4px)}}
+
+.section{padding:80px 0}
+.section.alt{background:var(--bg-2)}
+.section-title{font-size: clamp(1.6rem, 1.4rem + 1vw, 2.2rem); margin:0 0 20px}
+.section-lede{color:var(--muted); margin-top:-4px}
+
+.feature-grid{
+  display:grid; grid-template-columns: repeat(4,1fr); gap:18px;
+}
+.feature{padding:18px}
+.feature h3{margin:.4rem 0 .25rem}
+.feature p{color:var(--muted); margin:.25rem 0 0}
+.feature-icon{width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:linear-gradient(180deg, #12442c, #0e3524); border:1px solid var(--stroke)}
+.feature-icon svg{fill:#b9ffdd; width:24px; height:24px}
+
+.demo{padding:12px}
+.demo-controls{display:flex; gap:10px; align-items:center; padding:10px; border-top:1px dashed var(--stroke)}
+.slider{display:flex; align-items:center; gap:10px; color:var(--muted)}
+
+.install-grid{
+  display:grid; grid-template-columns: repeat(3,1fr); gap:18px;
+}
+.install-grid .card{padding:18px}
+.timeline{list-style:none; padding:0; margin:0; display:grid; gap:18px}
+.timeline li{position:relative; padding-left:30px}
+.timeline .dot{position:absolute; left:0; top:6px; width:12px; height:12px; background:var(--accent); border-radius:50%; box-shadow:var(--glow)}
+
+details{padding:12px 16px}
+details summary{cursor:pointer; font-weight:700}
+
+.site-footer{border-top:1px solid var(--stroke); padding:20px 0 30px; background:rgba(6,22,14,.6)}
+.foot-grid{display:grid; grid-template-columns: auto 1fr auto; align-items:center; gap:16px}
+.brand-2{display:flex; align-items:center; gap:10px}
+.foot-nav, .socials{display:flex; gap:16px}
+.tiny{color:var(--muted); text-align:center; font-size:.85rem; margin:8px 0 0}
+
+/* Intersection animation */
+.observe{opacity:0; transform: translateY(12px); transition: .6s opacity, .6s transform}
+.observe.in{opacity:1; transform:none}
+
+/* Responsive */
+@media (max-width: 980px){
+  .hero-grid{grid-template-columns:1fr}
+  .feature-grid{grid-template-columns: repeat(2,1fr)}
+  .install-grid{grid-template-columns:1fr}
+  .cta{display:block}
+  .nav{display:none}
+  .nav.open{display:flex; flex-direction:column; position:absolute; right:12px; top:62px; background:#0b2518; border:1px solid var(--stroke); padding:12px; border-radius:12px}
+  .nav-toggle{display:block}
+}
+
+@media (max-width: 560px){
+  .feature-grid{grid-template-columns: 1fr}
+}
+</style>
+</head>
+<body>
+  <header class="site-header glass">
+    <div class="container">
+      <a class="brand" href="#top">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>  <defs>    <linearGradient id='g' x1='0' x2='1' y1='0' y2='1'>      <stop offset='0' stop-color='#b9ffdd'/>      <stop offset='1' stop-color='#48d68a'/>    </linearGradient>  </defs>  <circle cx='32' cy='32' r='30' fill='#1a3f29'/>  <circle cx='32' cy='32' r='28' fill='#0e2b1c'/>  <g fill='url(#g)' filter='url(#f)'>    <path d='M21 22c0-4 3.7-7 11-7s11 3 11 7v2.5c2.2 0 4 1.8 4 4V35a4 4 0 0 1-4 4h-3c-1.1 0-2-.9-2-2v-6c0-1.1.9-2 2-2h1v-4c0-2.6-3.4-4.5-9-4.5S23 22.4 23 25v4h1c1.1 0 2 .9 2 2v6c0 1.1-.9 2-2 2h-3a4 4 0 0 1-4-4v-6.5c0-2.2 1.8-4 4-4V22z'/>    <circle cx='32' cy='35' r='2.5'/>    <path d='M41 38.5c2 0 3.5 1.5 3.5 3.5S43 45.5 41 45.5h-3.2a3.3 3.3 0 0 1-3.3-3.3v-2.1c0-1.8 1.5-3.6 3.3-3.6H41z'/>  </g>  <g stroke='#48d68a' stroke-width='1.6' stroke-linecap='round' opacity='.8'>    <path d='M49 21c2.8 2.1 4.5 5.4 4.5 9s-1.7 6.9-4.5 9'/>    <path d='M15 21c-2.8 2.1-4.5 5.4-4.5 9s1.7 6.9 4.5 9'/>  </g></svg>" alt="Pump Proximity logo" width="36" height="36" />
+        <span>Pump&nbsp;Proximity</span>
+      </a>
+      <nav class="nav">
+        <a href="#features">Features</a>
+        <a href="#demo">Demo</a>
+        <a href="#install">Install</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="cta">
+        <a class="btn primary" href="#install">Get Extension</a>
+      </div>
+      <button id="navToggle" aria-label="Toggle menu" class="nav-toggle" title="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero gradient-1">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="badge">New • Solana-native</div>
+          <h1>Proximity chat for <span class="brand-accent">pump.fun</span> coins.</h1>
+          <p class="lede">
+            Talk to holders nearby in real-time. Meet new frens, share alpha, and form squads —
+            right inside the charts.
+          </p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#install">Install Extension</a>
+            <a class="btn ghost" href="#demo">See the Demo</a>
+          </div>
+          <ul class="meta">
+            <li>Secure voice — browser sandbox + push-to-talk</li>
+            <li>Latency &lt; 120ms in supported regions</li>
+            <li>Opt-in proximity radius with on-chain rooms</li>
+          </ul>
+        </div>
+        <div class="hero-viz card depth" aria-hidden="true">
+          <canvas id="viz" width="640" height="420"></canvas>
+          <div class="viz-legend">
+            <span class="dot near"></span> Near
+            <span class="dot mid"></span> Mid
+            <span class="dot far"></span> Far
+          </div>
+        </div>
+      </div>
+      <div class="scroll-hint">
+        <a href="#features" class="scroll-link" aria-label="Scroll">
+          <span class="mouse"></span>
+          <span class="arrow">▼</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <h2 class="section-title">What makes it different</h2>
+        <div class="feature-grid">
+          <article class="feature card depth observe">
+            <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9 9 9 0 0 0 9 9 9 9 0 0 0 9-9 9 9 0 0 0-9-9Zm0 2a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm-3 7a3 3 0 1 0 6 0 3 3 0 0 0-6 0z"/></svg></div>
+            <h3>True Proximity Rooms</h3>
+            <p>Auto-groups nearby wallets into ephemeral, radius-based rooms so you always talk to the right crowd.</p>
+          </article>
+          <article class="feature card depth observe">
+            <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM5 8v8h14V8zM7 10h6v4H7zM15 10h2v4h-2z"/></svg></div>
+            <h3>On-Chart Overlay</h3>
+            <p>Minimal UI sits on top of pump.fun charts. Push-to-talk, mute, and room switch without leaving the page.</p>
+          </article>
+          <article class="feature card depth observe">
+            <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 22c5.523 0 10-4.477 10-10h-2a8 8 0 1 1-8-8V2C6.477 2 2 6.477 2 12s4.477 10 10 10z"/></svg></div>
+            <h3>Smart VOIP</h3>
+            <p>Dynamic gain &amp; spatial mix so closer frens sound louder. Background noise reduction built-in.</p>
+          </article>
+          <article class="feature card depth observe">
+            <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Zm0 7L2 4v13l10 5 10-5V4l-10 5Z"/></svg></div>
+            <h3>Room NFTs</h3>
+            <p>Optional collectible passes for private circles, raids, and KOL lounges. Token-gated with ease.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="section alt">
+      <div class="container">
+        <h2 class="section-title">Live proximity visualizer</h2>
+        <p class="section-lede">This interactive demo simulates wallet avatars moving around you. Volume changes with distance — try dragging them.</p>
+        <div class="demo card depth">
+          <canvas id="demoCanvas" width="900" height="440" aria-label="Proximity simulation"></canvas>
+          <div class="demo-controls">
+            <button class="btn" data-action="spawn">Spawn Wallet</button>
+            <button class="btn" data-action="shuffle">Shuffle</button>
+            <label class="slider">Radius <input type="range" id="radius" min="80" max="260" value="160"></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="section">
+      <div class="container">
+        <h2 class="section-title">Install the extension</h2>
+        <div class="install-grid">
+          <div class="card depth observe">
+            <h3>Chrome</h3>
+            <p>Load from the Chrome Web Store once published.</p>
+            <a class="btn primary block" href="#" onclick="alert('Coming soon — placeholder link'); return false;">Open Chrome Web Store</a>
+          </div>
+          <div class="card depth observe">
+            <h3>Firefox</h3>
+            <p>Get it on AMO with identical features and low latency.</p>
+            <a class="btn primary block" href="#" onclick="alert('Coming soon — placeholder link'); return false;">Open Firefox Add-ons</a>
+          </div>
+          <div class="card depth observe">
+            <h3>Manual (Dev)</h3>
+            <p>Load an unpacked extension for early testing.</p>
+            <a class="btn ghost block" href="#faq">See the guide in FAQ</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap" class="section alt">
+      <div class="container">
+        <h2 class="section-title">Roadmap</h2>
+        <ol class="timeline">
+          <li><span class="dot"></span><h4>v0.2 Alpha — Overlay UI</h4><p>Push-to-talk, spatial mix, and room radius slider. Closed testing with selected KOLs.</p></li>
+          <li><span class="dot"></span><h4>v0.3 Beta — Token Rooms</h4><p>Token-gated lounges, holder verification, and basic moderation.</p></li>
+          <li><span class="dot"></span><h4>v1.0 — Public Release</h4><p>Multi-region voice relays, raids toolkit, and creator analytics.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="container">
+        <h2 class="section-title">FAQ</h2>
+        <details class="card depth"><summary>How does proximity work?</summary><p>We generate ephemeral rooms using a tunable radius and dynamic clustering. Your voice mix is weighted by distance to other participants.</p></details>
+        <details class="card depth"><summary>Is my audio private?</summary><p>Audio is encrypted in transit. You control PTT, mute, and room membership at all times. We never store voice data.</p></details>
+        <details class="card depth"><summary>How do I load the dev build?</summary><p>Chrome: go to <code>chrome://extensions</code> → Enable Developer Mode → Load unpacked → select the extension folder.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container foot-grid">
+      <div class="brand-2"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>  <defs>    <linearGradient id='g' x1='0' x2='1' y1='0' y2='1'>      <stop offset='0' stop-color='#b9ffdd'/>      <stop offset='1' stop-color='#48d68a'/>    </linearGradient>  </defs>  <circle cx='32' cy='32' r='30' fill='#1a3f29'/>  <circle cx='32' cy='32' r='28' fill='#0e2b1c'/>  <g fill='url(#g)' filter='url(#f)'>    <path d='M21 22c0-4 3.7-7 11-7s11 3 11 7v2.5c2.2 0 4 1.8 4 4V35a4 4 0 0 1-4 4h-3c-1.1 0-2-.9-2-2v-6c0-1.1.9-2 2-2h1v-4c0-2.6-3.4-4.5-9-4.5S23 22.4 23 25v4h1c1.1 0 2 .9 2 2v6c0 1.1-.9 2-2 2h-3a4 4 0 0 1-4-4v-6.5c0-2.2 1.8-4 4-4V22z'/>    <circle cx='32' cy='35' r='2.5'/>    <path d='M41 38.5c2 0 3.5 1.5 3.5 3.5S43 45.5 41 45.5h-3.2a3.3 3.3 0 0 1-3.3-3.3v-2.1c0-1.8 1.5-3.6 3.3-3.6H41z'/>  </g>  <g stroke='#48d68a' stroke-width='1.6' stroke-linecap='round' opacity='.8'>    <path d='M49 21c2.8 2.1 4.5 5.4 4.5 9s-1.7 6.9-4.5 9'/>    <path d='M15 21c-2.8 2.1-4.5 5.4-4.5 9s1.7 6.9 4.5 9'/>  </g></svg>" width="28" height="28" alt=""><strong>Pump Proximity</strong></div>
+      <nav class="foot-nav"><a href="#features">Features</a><a href="#install">Install</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a></nav>
+      <div class="socials"><a href="#" onclick="alert('Coming soon'); return false;">Twitter</a><a href="#" onclick="alert('Coming soon'); return false;">Docs</a><a href="mailto:support@example.com">Support</a></div>
+    </div>
+    <p class="tiny">© <span id="year"></span> Pump Proximity. Not affiliated with pump.fun.</p>
+  </footer>
+
+  <script>// Pump Proximity — JS
+const $ = (q, el=document)=>el.querySelector(q);
+const $$ = (q, el=document)=>[...el.querySelectorAll(q)];
+
+const yearEl = $('#year'); yearEl.textContent = new Date().getFullYear();
+
+// mobile nav
+const navToggle = $('#navToggle');
+const nav = document.querySelector('.nav');
+navToggle?.addEventListener('click', ()=> nav.classList.toggle('open'));
+
+// intersection animations
+const io = new IntersectionObserver((entries)=>{
+  for (const e of entries){
+    if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+  }
+},{threshold:.2});
+$$('.observe').forEach(el=>io.observe(el));
+
+// subtle hero visualizer bubbles
+const viz = document.getElementById('viz');
+if(viz){
+  const ctx = viz.getContext('2d');
+  const W = viz.width, H = viz.height;
+  const dots = Array.from({length:24}, (_,i)=> ({
+    x: Math.random()*W,
+    y: Math.random()*H,
+    r: 2 + Math.random()*3,
+    s: .4 + Math.random()*1.2
+  }));
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    const grd = ctx.createLinearGradient(0,0,W,H);
+    grd.addColorStop(0,'#0b3a24'); grd.addColorStop(1,'#082114');
+    ctx.fillStyle = grd; ctx.fillRect(0,0,W,H);
+    for(const d of dots){
+      d.y += d.s; if(d.y>H) d.y = -10;
+      ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
+      ctx.fillStyle = 'rgba(72,214,138,.35)'; ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+// Proximity DEMO
+const canvas = document.getElementById('demoCanvas');
+if(canvas){
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  let center = {x: W/2, y: H/2};
+  let nodes = [];
+  const radiusEl = document.getElementById('radius');
+  let R = +radiusEl.value;
+
+  function spawn(n=1){
+    for(let i=0;i<n;i++){
+      nodes.push({
+        x: Math.random()*W, y: Math.random()*H,
+        vx: (Math.random()-.5)*2, vy: (Math.random()-.5)*2,
+        r: 10+Math.random()*8, hue: 130+Math.random()*40
+      });
+    }
+  }
+  spawn(6);
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // background
+    const grd = ctx.createLinearGradient(0,0,W,H);
+    grd.addColorStop(0,'#0b3a24'); grd.addColorStop(1,'#082114');
+    ctx.fillStyle = grd; ctx.fillRect(0,0,W,H);
+
+    // proximity ring
+    ctx.beginPath();
+    ctx.arc(center.x, center.y, R, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(72,214,138,.45)';
+    ctx.lineWidth = 2; ctx.setLineDash([6,6]); ctx.stroke(); ctx.setLineDash([]);
+
+    // center avatar
+    ctx.beginPath();
+    ctx.arc(center.x, center.y, 14, 0, Math.PI*2);
+    ctx.fillStyle = '#48d68a'; ctx.fill();
+
+    // nodes
+    for(const n of nodes){
+      // move
+      n.x += n.vx; n.y += n.vy;
+      if(n.x<10||n.x>W-10) n.vx *= -1;
+      if(n.y<10||n.y>H-10) n.vy *= -1;
+
+      const dx = n.x - center.x, dy = n.y - center.y;
+      const dist = Math.hypot(dx,dy);
+      const vol = Math.max(0, 1 - dist/R); // 0..1
+
+      // link
+      if(dist < R){
+        ctx.beginPath();
+        ctx.moveTo(center.x, center.y);
+        ctx.lineTo(n.x, n.y);
+        ctx.strokeStyle = `rgba(185,255,221,${0.1 + vol*0.35})`;
+        ctx.lineWidth = 2 * (0.5 + vol);
+        ctx.stroke();
+      }
+
+      // node circle
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
+      ctx.fillStyle = `hsla(${n.hue}, 60%, ${40 + vol*30}%, 1)`;
+      ctx.shadowColor = 'rgba(72,214,138,.25)';
+      ctx.shadowBlur = 12*vol; ctx.fill(); ctx.shadowBlur=0;
+    }
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  // drag nodes
+  let dragging = null;
+  canvas.addEventListener('mousedown', (e)=>{
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left, y=e.clientY-rect.top;
+    for(const n of nodes){
+      if(Math.hypot(n.x-x,n.y-y) <= n.r+4){ dragging = n; break; }
+    }
+  });
+  window.addEventListener('mouseup', ()=> dragging=null);
+  window.addEventListener('mousemove', (e)=>{
+    if(!dragging) return;
+    const rect = canvas.getBoundingClientRect();
+    dragging.x = e.clientX - rect.left;
+    dragging.y = e.clientY - rect.top;
+  });
+
+  // controls
+  document.querySelector('[data-action="spawn"]').addEventListener('click', ()=>spawn(2));
+  document.querySelector('[data-action="shuffle"]').addEventListener('click', ()=>{
+    nodes.forEach(n=>{ n.vx = (Math.random()-.5)*2; n.vy = (Math.random()-.5)*2; });
+  });
+  radiusEl.addEventListener('input', e=> R = +e.target.value);
+}
+
+// smooth internal scroll
+$$('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', e=>{
+    const id = a.getAttribute('href');
+    if(id.length>1 && document.querySelector(id)){
+      e.preventDefault();
+      document.querySelector(id).scrollIntoView({behavior:'smooth', block:'start'});
+      history.pushState(null, '', id);
+    }
+  });
+});
+</script>
+</body>
+</html>
